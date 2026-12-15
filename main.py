@@ -10,22 +10,22 @@ the competition's 1-1000 character gate.
 
 import os
 
-ENTRY = '''Reconcile two lists in one cell (Excel 365). Paste in D2 — spills every ID in only ONE list, no helper columns/dragging:
+ENTRY = '''Reconcile two lists in one cell (Excel 365). Paste in D2 — spills IDs in only ONE list, no helper columns:
 =IFERROR(SORT(UNIQUE(TOCOL(VSTACK(IFERROR(FILTER(A2:A1000,COUNTIF(B2:B1000,A2:A1000)=0),""),IFERROR(FILTER(B2:B1000,COUNTIF(A2:A1000,B2:B1000)=0),"")),1))),"All match")
 
-Example (A=ledger, B=bank; spills from D2):
-A | B | Result
-INV-101 INV-102 INV-101
-INV-102 INV-103 INV-104
-INV-103 INV-104
+Example (A=ledger, B=bank; D spills):
+A | B | D
+INV-101 | INV-102 | INV-101
+INV-102 | INV-103 | INV-104
+INV-103 | INV-104 |
 
-When: bank vs ledger, stock vs system, roster vs badges — lists that should match. An hour of Ctrl+F becomes seconds; match = "All match".
+When: bank vs ledger, stock vs system, roster vs badges. An hour of Ctrl+F becomes seconds; perfect match shows "All match".
 
 Checklist:
-- Ranges: extend A2:A1000/B2:B1000 past the last row or tails go unchecked; clear cells below D2 or #SPILL!.
-- Text vs numbers: 00101 (text) ≠ 101 (number); "INV-101 " ≠ "INV-101". Format/TRIM both alike first.
-- Duplicates: presence only, not counts — twice in A, once in B won't flag.
-- Blanks ignored; keep headers out (start row 2) or they flag as mismatches.
+- Ranges: extend A2:A1000/B2:B1000 past last row or tails go unchecked; clear cells below D2 or #SPILL!.
+- COUNTIF is loose: 00101 vs 101, trailing spaces, * ? in IDs can false-match — normalize (TEXT/TRIM), escape wildcards if exact IDs matter.
+- Duplicates: presence only, not counts — 2x in A, 1x in B won't flag.
+- Blanks ignored; headers stay out (start row 2) or they flag.
 - Excel 365 only (VSTACK/TOCOL); older Excel: #NAME?.'''
 
 MIN_LENGTH = 1
